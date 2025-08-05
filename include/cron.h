@@ -29,7 +29,7 @@
 /* reorder these #include's at your peril */
 
 #include <sys/types.h>
-#include <sys/param.h>
+//#include <sys/param.h>
 
 #include <stdio.h>
 #include <bitstring.h>
@@ -156,8 +156,8 @@ typedef int time_min;
 
 typedef	struct _entry {
 	struct _entry	*next;
-	uid_t		uid;	
-	gid_t		gid;
+	unsigned int		uid;	
+	unsigned int		gid;
 	char		**envp;
 	int         secondsInterval;
 	bitstr_t	bit_decl(minute, MINUTE_COUNT);

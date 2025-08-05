@@ -95,6 +95,24 @@ export PATH=/usr/pgsql-16/bin:$PATH
 make && sudo PATH=$PATH make install
 ```
 
+## Building on Windows
+- Obtain GnuWin make
+
+- Obtain Git Bash
+
+- Run x64 Native Tools Command Prompt for VS 2022
+
+- Inside the prompt, run git bash
+
+
+Lastly run:
+```bash
+MSYS_NO_PATHCONV=1 make
+```
+
+
+- This will generate `pg_cron.dll`, put it into PostgreSQL lib folder
+
 ## Setting up pg_cron
 
 To start the pg_cron background worker when PostgreSQL starts, you need to add pg_cron to `shared_preload_libraries` in postgresql.conf. Note that pg_cron does not run any jobs as a long a server is in [hot standby](https://www.postgresql.org/docs/current/static/hot-standby.html) mode, but it automatically starts when the server is promoted.

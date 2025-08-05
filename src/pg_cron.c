@@ -11,7 +11,7 @@
  *
  *-------------------------------------------------------------------------
  */
-#include <sys/resource.h>
+//#include <sys/resource.h>
 
 #include "postgres.h"
 #include "fmgr.h"
@@ -42,6 +42,9 @@
 #elif defined(HAVE_SYS_POLL_H)
 #include <sys/poll.h>
 #endif
+
+#include <windows.h>
+#include <winsock.h>
 
 #include "sys/time.h"
 #include "time.h"
@@ -560,7 +563,7 @@ void
 PgCronLauncherMain(Datum arg)
 {
 	MemoryContext CronLoopContext = NULL;
-	struct rlimit limit;
+	//uint32 maxIoFiles;
 
 	/* Establish signal handlers before unblocking signals. */
 	pqsignal(SIGHUP, pg_cron_sighup);
@@ -596,13 +599,11 @@ PgCronLauncherMain(Datum arg)
 	{
 		MaxRunningTasks = max_files_per_process;
 	}
-
-	if (getrlimit(RLIMIT_NOFILE, &limit) != 0 &&
-		limit.rlim_cur < (uint32) MaxRunningTasks)
-	{
-		MaxRunningTasks = limit.rlim_cur;
-	}
-
+/*if (getrlimit(RLIMIT_NOFILE, &limit) != 0 &&
+    limit.rlim_cur < (uint32) MaxRunningTasks)
+{
+    MaxRunningTasks = limit.rlim_cur;
+}*/
 	if (UseBackgroundWorkers && max_worker_processes - 1 < MaxRunningTasks)
 	{
 		MaxRunningTasks = max_worker_processes - 1;
@@ -1221,7 +1222,7 @@ PollForTasks(List *taskList)
 		return;
 	}
 
-	pollResult = poll(pollFDs, activeTaskCount, pollTimeout);
+	pollResult = WSAPoll(pollFDs, activeTaskCount, pollTimeout);
 	if (pollResult < 0)
 	{
 		/*
@@ -1548,7 +1549,7 @@ ManageCronTask(CronTask *task, TimestampTz currentTime)
 			task->lastStartTime = GetCurrentTimestamp();
 
 			if (CronLogRun)
-				UpdateJobRunDetail(task->runId, &pid, GetCronStatus(CRON_STATUS_RUNNING), NULL, &task->lastStartTime, NULL);
+				UpdateJobRunDetail(task->runId, (int32*)&pid, GetCronStatus(CRON_STATUS_RUNNING), NULL, &task->lastStartTime, NULL);
 
 			task->state = CRON_TASK_BGW_RUNNING;
 			break;
@@ -1596,7 +1597,7 @@ ManageCronTask(CronTask *task, TimestampTz currentTime)
 
 				pid = (pid_t) PQbackendPID(connection);
 				if (CronLogRun)
-					UpdateJobRunDetail(task->runId, &pid, GetCronStatus(CRON_STATUS_SENDING), NULL, NULL, NULL);
+					UpdateJobRunDetail(task->runId, (int32*)&pid, GetCronStatus(CRON_STATUS_SENDING), NULL, NULL, NULL);
 			}
 			else if (pollingStatus == PGRES_POLLING_FAILED)
 			{

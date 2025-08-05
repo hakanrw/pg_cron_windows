@@ -426,6 +426,11 @@ get_range(bitstr_t *bits, int low, int high, char *names[], int ch, FILE *file)
 	return ch;
 }
 
+#ifdef _MSC_VER 
+//not #if defined(_WIN32) || defined(_WIN64) because we have strncasecmp in mingw
+#define strncasecmp _strnicmp
+#define strcasecmp _stricmp
+#endif
 
 static int
 get_number(int *numptr, int low, char *names[], int ch, FILE *file)
